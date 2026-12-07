@@ -4,74 +4,130 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Crack the Vault</title>
     <link rel="stylesheet" href="style.css">
-    <script src="script.js" defer></script>
+    <script type="module" src="script.js"></script>
 </head>
-
 <body>
+
     <header>
-        <h1>Crack the Vault</h1>
-        <p>Test your password security</p>
+        <h1>🔐 Crack the Vault</h1>
+        <p>Password Security Analyzer</p>
     </header>
 
     <main>
-        <section>
+        <section class="card">
             <h2>Password Strength Checker</h2>
+            <p>Enter a test password to check its strength.</p>
 
-            <label for="password">Enter a test password:</label>
-            <input
-                type="password"
-                id="password"
-                placeholder="Enter password"
-            >
+            <label for="password">Password:</label>
 
-            <button id="checkButton">
+            <div class="password-box">
+                <input type="password"
+                       id="password"
+                       placeholder="Enter a test password"
+                       autocomplete="off">
+
+                <button id="showPassword" type="button">
+                    Show
+                </button>
+            </div>
+
+            <button id="checkButton" class="main-button">
                 Check Password
             </button>
 
-            <h3>Strength Results</h3>
+            <div id="strengthResults" class="results" hidden>
+                <h3>Strength Results</h3>
 
-            <p id="basicScore"></p>
-            <p id="smartScore"></p>
-            <p id="warnings"></p>
-            <p id="suggestions"></p>
+                <p id="resultSource" class="status-message"></p>
+
+                <p id="basicScore"></p>
+                <div class="progress">
+                    <div id="basicBar"></div>
+                </div>
+
+                <p id="smartScore"></p>
+                <div class="progress">
+                    <div id="smartBar"></div>
+                </div>
+
+                <h4>Warnings</h4>
+                <ul id="warnings"></ul>
+
+                <h4>Suggestions</h4>
+                <ul id="suggestions"></ul>
+            </div>
         </section>
 
-        <section>
+        <section class="card">
             <h2>Password Attack Simulator</h2>
+            <p>Choose an attack method to test a password.</p>
 
-            <label for="attackType">Choose attack type:</label>
+            <label for="attackType">Attack Type:</label>
 
             <select id="attackType">
-                <option value="dictionary">Dictionary</option>
-                <option value="pattern">Pattern-Based</option>
-                <option value="bruteforce">Brute-Force</option>
+                <option value="dictionary">Dictionary Attack</option>
+                <option value="pattern">Pattern-Based Attack</option>
+                <option value="bruteforce">Brute-Force Attack</option>
             </select>
 
-            <button id="attackButton">
+            <label for="maxGuesses">Maximum Guesses:</label>
+
+            <input type="number"
+                   id="maxGuesses"
+                   value="1000"
+                   min="1"
+                   max="10000">
+
+            <button id="attackButton" class="main-button">
                 Run Simulation
             </button>
 
-            <div id="attackResults"></div>
+            <div id="attackResults" class="results" hidden>
+                <h3>Simulation Results</h3>
+
+                <p id="attackSource" class="status-message"></p>
+                <p id="attackStrategy"></p>
+                <p id="attackFound"></p>
+                <p id="attackAttempts"></p>
+                <p id="attackCapped"></p>
+                <p id="attackExplanation"></p>
+            </div>
         </section>
 
-        <section>
+        <section class="card">
             <h2>Hashing Comparison</h2>
+            <p>Compare different password hashing algorithms.</p>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>Algorithm</th>
-                        <th>Average Time (ms)</th>
-                        <th>Salt Used</th>
-                    </tr>
-                </thead>
+            <button id="refreshButton" class="main-button">
+                Refresh Benchmarks
+            </button>
 
-                <tbody id="hashResults"></tbody>
-            </table>
+            <p id="benchmarkSource" class="status-message"
+               role="status" aria-live="polite"></p>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Algorithm</th>
+                            <th>Average Time (ms)</th>
+                            <th>Salt Used</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="hashResults"></tbody>
+                </table>
+            </div>
         </section>
     </main>
+
+    <footer>
+        <p>Crack the Vault | Password Security Project</p>
+        <p>Educational use only. Use test passwords.</p>
+    </footer>
+
 </body>
 </html>

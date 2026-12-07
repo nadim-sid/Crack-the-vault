@@ -1,0 +1,235 @@
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #0f172a;
+    color: #f8fafc;
+    margin: 0;
+    padding: 0;
+}
+
+header {
+    background-color: #111827;
+    text-align: center;
+    padding: 40px 20px;
+    border-bottom: 2px solid #38bdf8;
+}
+
+header h1 {
+    color: #38bdf8;
+    font-size: 36px;
+    margin-bottom: 10px;
+}
+
+header p {
+    color: #94a3b8;
+}
+
+main {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.card {
+    background-color: #1e293b;
+    padding: 30px;
+    margin-bottom: 30px;
+    border-radius: 12px;
+    border: 1px solid #334155;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.card h2 {
+    color: #38bdf8;
+    margin-top: 0;
+}
+
+.card p {
+    line-height: 1.6;
+}
+
+label {
+    display: block;
+    margin-top: 20px;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border-radius: 6px;
+    border: 1px solid #475569;
+    background-color: #0f172a;
+    color: white;
+    font-size: 15px;
+}
+
+input:focus, select:focus {
+    outline: 2px solid #38bdf8;
+}
+
+.password-box {
+    display: flex;
+    gap: 10px;
+}
+
+.password-box input {
+    flex: 1;
+    min-width: 0;
+}
+
+.password-box button {
+    background-color: #334155;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 0 18px;
+    cursor: pointer;
+}
+
+.main-button {
+    background-color: #38bdf8;
+    color: #0f172a;
+    padding: 12px 25px;
+    margin-top: 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+.main-button:hover {
+    background-color: #0ea5e9;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+button:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 3px;
+}
+
+.results {
+    background-color: #0f172a;
+    padding: 20px;
+    border-radius: 8px;
+    margin-top: 25px;
+    border: 1px solid #334155;
+}
+
+.results h3 {
+    color: #38bdf8;
+    margin-top: 0;
+}
+
+.results h4 {
+    color: #cbd5e1;
+}
+
+.results ul {
+    padding-left: 25px;
+}
+
+.results li {
+    margin-bottom: 8px;
+}
+
+.status-message {
+    color: #fbbf24;
+    font-size: 14px;
+    margin-top: 15px;
+}
+
+.progress {
+    background-color: #334155;
+    height: 12px;
+    width: 100%;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+#basicBar, #smartBar {
+    height: 100%;
+    width: 0%;
+    background-color: #38bdf8;
+    border-radius: 10px;
+    transition: width 0.3s ease;
+}
+
+#smartBar {
+    background-color: #f59e0b;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th {
+    background-color: #334155;
+    color: #38bdf8;
+}
+
+th, td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #475569;
+}
+
+tr:hover {
+    background-color: #273449;
+}
+
+footer {
+    text-align: center;
+    background-color: #111827;
+    color: #94a3b8;
+    padding: 25px;
+    margin-top: 40px;
+    font-size: 14px;
+}
+
+@media (max-width: 600px) {
+    header h1 {
+        font-size: 28px;
+    }
+
+    main {
+        padding: 0 12px;
+    }
+
+    .card {
+        padding: 20px;
+    }
+
+    .password-box {
+        flex-direction: column;
+    }
+
+    .password-box button {
+        padding: 12px;
+    }
+
+    .main-button {
+        width: 100%;
+    }
+}
