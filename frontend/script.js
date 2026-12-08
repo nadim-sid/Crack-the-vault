@@ -1,278 +1,175 @@
+import { analyzePassword } from "../modules/analyzer.js";
+import { simulateAttack } from "../modules/simulator.js";
 
-let analyzePassword = null;
-let simulateAttack = null;
+const $ = (id) => document.getElementById(id);
+const panels = { analyzer: $("analyzerPanel"), simulator: $("simulatorPanel"), hashing: $("hashingPanel") };
+const labels = {
+  analyzer: ["01 / Password Analyzer", "How strong is your password?", "Compare simple complexity rules with checks for predictable patterns."],
+  simulator: ["02 / Attack Simulator", "How easily can it be guessed?", "Test three bounded, local guessing strategies using the same password."],
+  hashing: ["03 / Hashing Lab", "Why storage matters.", "Compare verification times for three password storage approaches."]
+};
+let analyzedPassword = null;
+let benchmarksLoaded = false;
 
-// Load teammates' modules when available
-async function loadModules() {
-    try {
-        const analyzer = await import("../modules/analyzer.js");
+function password() { return $("password").value; }
+function showMessage(id, message) { $(id).textContent = message; }
+function openModule(name) {
+  $("workspace").hidden = false;
+  Object.entries(panels).forEach(([key,panel]) => { panel.hidden = key !== name; });
+  document.querySelectorAll(".module-card").forEach(card => {
+    const active = card.dataset.module === name;
+    card.classList.toggle("active", active);
+    card.setAttribute("aria-expanded", String(active));
+  });
+  const [eyebrow, title, subtitle] = labels[name];
+  $("workspace-eyebrow").textContent = eyebrow;
+  $("workspace-title").textContent = title;
+  $("workspace-subtitle").textContent = subtitle;
+  $("workspace").scrollIntoView({ behavior: "smooth", block: "start" });
+  if (name === "hashing" && !benchmarksLoaded) loadBenchmarks();
+}
+document.querySelectorAll(".module-card").forEach(card =>
+  card.addEventListener("click", () => openModule(card.dataset.module))
+);
+$("closeWorkspace").addEventListener("click", () => {
+  $("workspace").hidden = true;
+  document.querySelectorAll(".module-card").forEach(card => {
+    card.classList.remove("active");
+    card.setAttribute("aria-expanded", "false");
+  });
+  $("modules").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+$("showPassword").addEventListener("click", () => {
+  const visible = $("password").type === "password";
+  $("password").type = visible ? "text" : "password";
+  $("showPassword").textContent = visible ? "Hide" : "Show";
+  $("showPassword").setAttribute("aria-label", visible ? "Hide password" : "Show password");
+});
+$("password").addEventListener("input", () => {
+  analyzedPassword = null;
+  $("strengthResults").hidden = true;
+  $("analyzerPrompt").hidden = false;
+  $("attackResults").hidden = true;
+  showMessage("passwordMessage", "");
+  showMessage("attackMessage", "");
+});
 
-        if (typeof analyzer.analyzePassword === "function") {
-            analyzePassword = analyzer.analyzePassword;
-            console.log("Analyzer connected.");
-        }
-    } catch (error) {
-        console.log("Analyzer unavailable. Using sample data.");
-    }
-
-    try {
-        const simulator = await import("../modules/simulator.js");
-
-        if (typeof simulator.simulateAttack === "function") {
-            simulateAttack = simulator.simulateAttack;
-            console.log("Simulator connected.");
-        }
-    } catch (error) {
-        console.log("Simulator unavailable. Using sample data.");
-    }
+function showList(id, items) {
+  const element = $(id);
+  element.replaceChildren();
+  for (const text of (items.length ? items : ["None detected"])) {
+    const li = document.createElement("li");
+    li.textContent = text;
+    element.appendChild(li);
+  }
 }
 
-// Show or hide password
-document.getElementById("showPassword").addEventListener("click", function () {
-    const input = document.getElementById("password");
-
-    if (input.type === "password") {
-        input.type = "text";
-        this.textContent = "Hide";
-    } else {
-        input.type = "password";
-        this.textContent = "Show";
+$("passwordForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const value = password();
+  if (!value) {
+    showMessage("passwordMessage", "Enter a test password to analyze.");
+    $("password").focus();
+    return;
+  }
+  try {
+    const result = analyzePassword(value);
+    analyzedPassword = value;
+    $("basicScore").textContent = `${result.basic.score}/4 · ${result.basic.label}`;
+    $("smartScore").textContent = `${result.smart.score}/4 · ${result.smart.label}`;
+    for (const [id, score] of [["basicBar", result.basic.score],["smartBar", result.smart.score]]) {
+      const bar = $(id);
+      bar.style.width = `${score / 4 * 100}%`;
+      bar.parentElement.setAttribute("aria-valuenow", String(score));
     }
+    showList("warnings", result.warnings);
+    showList("suggestions", result.suggestions);
+    $("analysisTakeaway").textContent =
+      result.smart.score < result.basic.score
+        ? "The smart checker rates this password lower because it spots patterns the basic checker misses."
+        : "Both checkers gave the same score. This is a limited educational model, not a guarantee of security.";
+    showMessage("resultSource", "Calculated locally using the password analyzer.");
+    $("strengthResults").hidden = false;
+    $("analyzerPrompt").hidden = true;
+    showMessage("passwordMessage", "");
+    openModule("analyzer");
+  } catch (error) {
+    console.error(error);
+    showMessage("passwordMessage", "Password analysis failed. Check the browser console.");
+  }
 });
 
-// Reset old results when password changes
-document.getElementById("password").addEventListener("input", function () {
-    document.getElementById("strengthResults").hidden = true;
-    document.getElementById("attackResults").hidden = true;
+$("attackButton").addEventListener("click", () => {
+  const value = password();
+  const limit = Number($("maxGuesses").value);
+  if (!value) {
+    showMessage("attackMessage", "Enter a test password in the field at the top first.");
+    return;
+  }
+  if (!Number.isInteger(limit) || limit < 1 || limit > 10000) {
+    showMessage("attackMessage", "Guess limit must be a whole number from 1 to 10,000.");
+    return;
+  }
+  try {
+    const result = simulateAttack(value, $("attackType").value, limit);
+    $("attackBadge").textContent = result.found ? "Password found" : "Password not found";
+    $("attackBadge").classList.toggle("not-found", !result.found);
+    $("attackStrategy").textContent = { dictionary:"Dictionary", pattern:"Pattern-based", bruteforce:"Brute force" }[result.strategy];
+    $("attackAttempts").textContent = result.attempts.toLocaleString();
+    $("attackCapped").textContent = result.capped ? "Yes" : "No";
+    $("attackExplanation").textContent = result.explanation;
+    $("attackSource").textContent = "Real local simulation";
+    $("attackResults").hidden = false;
+    showMessage("attackMessage", "");
+  } catch (error) {
+    console.error(error);
+    showMessage("attackMessage", "Unable to run the simulation.");
+  }
 });
 
-// Display warnings and suggestions
-function showList(elementId, items) {
-    const list = document.getElementById(elementId);
-    list.replaceChildren();
-
-    if (!Array.isArray(items) || items.length === 0) {
-        const li = document.createElement("li");
-        li.textContent = "None";
-        list.appendChild(li);
-        return;
-    }
-
-    items.forEach(function (message) {
-        const li = document.createElement("li");
-        li.textContent = message;
-        list.appendChild(li);
-    });
-}
-
-// Example analyzer response from CONTRACTS.md
-const mockAnalysis = {
-    basic: { score: 3, label: "Good" },
-    smart: { score: 1, label: "Weak" },
-    warnings: ["Common password pattern"],
-    suggestions: ["Avoid predictable endings"]
+const descriptions = {
+  "SHA-256": "Extremely fast, no salt",
+  "Salted SHA-256": "Unique salt, but still fast",
+  "Argon2id": "Memory-hard, deliberately slower"
 };
-
-// Check Password
-document.getElementById("checkButton").addEventListener("click", async function () {
-    const password = document.getElementById("password").value;
-
-    if (password === "") {
-        alert("Please enter a test password.");
-        return;
-    }
-
-    try {
-        const isSample = !analyzePassword;
-
-        const result = analyzePassword
-            ? await analyzePassword(password)
-            : mockAnalysis;
-
-        document.getElementById("strengthResults").hidden = false;
-
-        document.getElementById("resultSource").textContent =
-            isSample
-                ? "Demo mode: Scores are sample data and will not change until the analyzer is connected."
-                : "Results calculated by the password analyzer.";
-
-        document.getElementById("basicScore").textContent =
-            `Basic Score: ${result.basic.score}/4 (${result.basic.label})`;
-
-        document.getElementById("smartScore").textContent =
-            `Smart Score: ${result.smart.score}/4 (${result.smart.label})`;
-
-        document.getElementById("basicBar").style.width =
-            (result.basic.score / 4 * 100) + "%";
-
-        document.getElementById("smartBar").style.width =
-            (result.smart.score / 4 * 100) + "%";
-
-        showList("warnings", result.warnings);
-        showList("suggestions", result.suggestions);
-
-    } catch (error) {
-        console.error(error);
-        alert("Unable to analyze the password.");
-    }
-});
-
-// Attack Simulator
-document.getElementById("attackButton").addEventListener("click", async function () {
-    const password = document.getElementById("password").value;
-    const strategy = document.getElementById("attackType").value;
-    const maxGuesses = Number(document.getElementById("maxGuesses").value);
-
-    if (password === "") {
-        alert("Please enter a test password.");
-        return;
-    }
-
-    if (!Number.isInteger(maxGuesses) ||
-        maxGuesses < 1 ||
-        maxGuesses > 10000) {
-        alert("Maximum guesses must be between 1 and 10000.");
-        return;
-    }
-
-    try {
-        const isSample = !simulateAttack;
-
-        const result = simulateAttack
-            ? await simulateAttack(password, strategy, maxGuesses)
-            : {
-                strategy: strategy,
-                found: false,
-                attempts: Math.min(150, maxGuesses),
-                capped: maxGuesses <= 150,
-                explanation: "Sample only. No actual password guesses were made."
-            };
-
-        document.getElementById("attackResults").hidden = false;
-
-        document.getElementById("attackSource").textContent =
-            isSample
-                ? "Demo mode: Showing sample simulation results."
-                : "Results from the attack simulator.";
-
-        document.getElementById("attackStrategy").textContent =
-            "Strategy: " + result.strategy;
-
-        document.getElementById("attackFound").textContent =
-            "Password Found: " + (result.found ? "Yes" : "No");
-
-        document.getElementById("attackAttempts").textContent =
-            "Attempts: " + result.attempts;
-
-        document.getElementById("attackCapped").textContent =
-            "Limit Reached: " + (result.capped ? "Yes" : "No");
-
-        document.getElementById("attackExplanation").textContent =
-            "Explanation: " + result.explanation;
-
-    } catch (error) {
-        console.error(error);
-        alert("Unable to run the simulation.");
-    }
-});
-
-// Sample benchmark data - NOT actual measurements
-const mockBenchmarks = {
-    results: [
-        {
-            algorithm: "SHA-256",
-            average_ms: 0.1,
-            salt_used: false,
-            notes: "Illustrative sample only"
-        },
-        {
-            algorithm: "Salted SHA-256",
-            average_ms: 0.2,
-            salt_used: true,
-            notes: "Illustrative sample only"
-        },
-        {
-            algorithm: "Argon2id",
-            average_ms: 100,
-            salt_used: true,
-            notes: "Illustrative sample only"
-        }
-    ]
-};
-
-// Display benchmark table
 function displayBenchmarks(data) {
-    const table = document.getElementById("hashResults");
-    table.replaceChildren();
-
-    data.results.forEach(function (item) {
-        const row = document.createElement("tr");
-
-        const values = [
-            item.algorithm,
-            item.average_ms,
-            item.salt_used ? "Yes" : "No",
-            item.notes
-        ];
-
-        values.forEach(function (value) {
-            const cell = document.createElement("td");
-            cell.textContent = value ?? "";
-            row.appendChild(cell);
-        });
-
-        table.appendChild(row);
-    });
-}
-
-// Refresh Benchmarks
-async function loadBenchmarks() {
-    const button = document.getElementById("refreshButton");
-    const status = document.getElementById("benchmarkSource");
-
-    button.disabled = true;
-    button.textContent = "Refreshing...";
-    status.textContent = "Checking for backend benchmark results...";
-
-    try {
-        const response = await fetch("/api/benchmarks", {
-            cache: "no-store"
-        });
-
-        if (!response.ok) {
-            throw new Error("Backend unavailable");
-        }
-
-        const data = await response.json();
-
-        if (!Array.isArray(data.results)) {
-            throw new Error("Invalid benchmark response");
-        }
-
-        displayBenchmarks(data);
-        status.textContent =
-            "Benchmarks refreshed successfully from the backend.";
-
-    } catch (error) {
-        displayBenchmarks(mockBenchmarks);
-
-        status.textContent =
-            "Backend unavailable. Showing sample benchmark data. These are not measured times.";
-
-        console.log("Benchmark API unavailable:", error.message);
-
-    } finally {
-        button.disabled = false;
-        button.textContent = "Refresh Benchmarks";
+  if (!Array.isArray(data.results) || data.results.length !== 3) throw new Error("Unexpected benchmark response");
+  const table = $("hashResults");
+  const notes = $("benchmarkNotes");
+  table.replaceChildren();
+  notes.replaceChildren();
+  for (const item of data.results) {
+    if (typeof item.algorithm !== "string" || typeof item.average_ms !== "number" || !Number.isFinite(item.average_ms)) throw new Error("Invalid benchmark measurement");
+    const row = document.createElement("tr");
+    const cells = [item.algorithm, `${item.average_ms.toFixed(6)} ms`, descriptions[item.algorithm] || (item.salt_used ? "Salted" : "Unsalted")];
+    for (const value of cells) {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
     }
+    table.appendChild(row);
+    const note = document.createElement("li");
+    note.textContent = `${item.algorithm}: ${item.notes}`;
+    notes.appendChild(note);
+  }
 }
-
-// Start application
-document.getElementById("refreshButton")
-    .addEventListener("click", loadBenchmarks);
-
-loadModules();
-displayBenchmarks(mockBenchmarks);
-
-document.getElementById("benchmarkSource").textContent =
-    "Showing sample benchmark data. Click Refresh Benchmarks to check the backend.";
+async function loadBenchmarks() {
+  const button = $("refreshButton");
+  button.disabled = true;
+  showMessage("benchmarkSource", "Measuring verification times on this computer…");
+  try {
+    const response = await fetch("/api/benchmarks?refresh=1", { cache: "no-store" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const data = await response.json();
+    displayBenchmarks(data);
+    benchmarksLoaded = true;
+    showMessage("benchmarkSource", "Live measurements from the hashing backend.");
+  } catch (error) {
+    console.error("Benchmark unavailable:", error);
+    showMessage("benchmarkSource", "Could not reach the hashing backend. Start Flask and try again.");
+    benchmarksLoaded = false;
+    $("hashResults").replaceChildren();
+    $("benchmarkNotes").replaceChildren();
+  } finally { button.disabled = false; }
+}
+$("refreshButton").addEventListener("click", loadBenchmarks);
