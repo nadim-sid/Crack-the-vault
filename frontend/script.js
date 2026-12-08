@@ -1,5 +1,6 @@
 import { analyzePassword } from "../modules/analyzer.js";
 import { simulateAttack } from "../modules/simulator.js";
+import { estimateVerificationWork, formatEstimatedDuration } from "./verificationEstimate.js";
 
 const $ = (id) => document.getElementById(id);
 const panels = { analyzer: $("analyzerPanel"), simulator: $("simulatorPanel"), hashing: $("hashingPanel") };
@@ -8,8 +9,9 @@ const labels = {
   simulator: ["02 / Attack Simulator", "How easily can it be guessed?", "Test three bounded, local guessing strategies using the same password."],
   hashing: ["03 / Hashing Lab", "Why storage matters.", "Compare verification times for three password storage approaches."]
 };
-let analyzedPassword = null;
 let benchmarksLoaded = false;
+let lastAttack = null;
+let benchmarkResults = null;
 
 function password() { return $("password").value; }
 function showMessage(id, message) { $(id).textContent = message; }
@@ -46,8 +48,9 @@ $("showPassword").addEventListener("click", () => {
   $("showPassword").setAttribute("aria-label", visible ? "Hide password" : "Show password");
 });
 $("password").addEventListener("input", () => {
-  analyzedPassword = null;
+  lastAttack = null;
   $("strengthResults").hidden = true;
+  updateVerificationEstimate();
   $("analyzerPrompt").hidden = false;
   $("attackResults").hidden = true;
   showMessage("passwordMessage", "");
@@ -74,7 +77,6 @@ $("passwordForm").addEventListener("submit", event => {
   }
   try {
     const result = analyzePassword(value);
-    analyzedPassword = value;
     $("basicScore").textContent = `${result.basic.score}/4 · ${result.basic.label}`;
     $("smartScore").textContent = `${result.smart.score}/4 · ${result.smart.label}`;
     for (const [id, score] of [["basicBar", result.basic.score],["smartBar", result.smart.score]]) {
@@ -120,12 +122,76 @@ $("attackButton").addEventListener("click", () => {
     $("attackExplanation").textContent = result.explanation;
     $("attackSource").textContent = "Real local simulation";
     $("attackResults").hidden = false;
+    lastAttack = result;
+    updateVerificationEstimate();
     showMessage("attackMessage", "");
   } catch (error) {
     console.error(error);
     showMessage("attackMessage", "Unable to run the simulation.");
   }
 });
+
+$("attackType").addEventListener("change", clearOutdatedAttack);
+$("maxGuesses").addEventListener("input", clearOutdatedAttack);
+
+function clearOutdatedAttack() {
+  lastAttack = null;
+  $("attackResults").hidden = true;
+  updateVerificationEstimate();
+}
+
+$("goToSimulator").addEventListener("click", () => openModule("simulator"));
+
+function updateVerificationEstimate() {
+  const output = $("estimateResults");
+  output.hidden = true;
+  $("estimateRows").replaceChildren();
+
+  if (!lastAttack) {
+    showMessage("estimateStatus", "Run an attack simulation first. We'll use the number of guesses it actually attempted.");
+    $("goToSimulator").hidden = false;
+    return;
+  }
+  $("goToSimulator").hidden = true;
+  if (!benchmarkResults) {
+    showMessage("estimateStatus", "Attack data is ready. Run the hashing benchmark to calculate the estimated verification work.");
+    return;
+  }
+
+  const estimates = estimateVerificationWork(lastAttack.attempts, benchmarkResults);
+  $("estimateStrategy").textContent = { dictionary: "Dictionary", pattern: "Pattern-based", bruteforce: "Brute force" }[lastAttack.strategy];
+  $("estimateAttempts").textContent = lastAttack.attempts.toLocaleString();
+  $("estimateAttackOutcome").textContent = lastAttack.found
+    ? "Found"
+    : (lastAttack.capped ? "Limit reached — not found" : "Not found — candidates exhausted");
+
+  // Use a linear scale. The short bars may be nearly invisible; the numeric
+  // times are always presented alongside them for an accurate comparison.
+  const maximum = Math.max(...estimates.map(item => item.estimated_ms), 0);
+  for (const item of estimates) {
+    const row = document.createElement("div");
+    row.className = "estimate-row";
+
+    const header = document.createElement("div");
+    header.className = "estimate-row-header";
+    const name = document.createElement("strong");
+    name.textContent = item.algorithm;
+    const time = document.createElement("span");
+    time.textContent = formatEstimatedDuration(item.estimated_ms);
+    header.append(name, time);
+
+    const track = document.createElement("div");
+    track.className = "estimate-bar-track";
+    const bar = document.createElement("span");
+    bar.className = item.algorithm === "Argon2id" ? "estimate-bar argon-bar" : "estimate-bar";
+    bar.style.width = maximum > 0 ? `${item.estimated_ms / maximum * 100}%` : "0%";
+    track.appendChild(bar);
+    row.append(header, track);
+    $("estimateRows").appendChild(row);
+  }
+  showMessage("estimateStatus", "Using the latest local attack simulation and the measured verification times below.");
+  output.hidden = false;
+}
 
 const descriptions = {
   "SHA-256": "Extremely fast, no salt",
@@ -152,6 +218,8 @@ function displayBenchmarks(data) {
     note.textContent = `${item.algorithm}: ${item.notes}`;
     notes.appendChild(note);
   }
+  benchmarkResults = data.results;
+  updateVerificationEstimate();
 }
 async function loadBenchmarks() {
   const button = $("refreshButton");
@@ -168,8 +236,11 @@ async function loadBenchmarks() {
     console.error("Benchmark unavailable:", error);
     showMessage("benchmarkSource", "Could not reach the hashing backend. Start Flask and try again.");
     benchmarksLoaded = false;
+    benchmarkResults = null;
+    updateVerificationEstimate();
     $("hashResults").replaceChildren();
     $("benchmarkNotes").replaceChildren();
   } finally { button.disabled = false; }
 }
 $("refreshButton").addEventListener("click", loadBenchmarks);
+updateVerificationEstimate();
