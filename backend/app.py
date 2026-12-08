@@ -3,6 +3,9 @@
 Run from the repository root:
 
     python -m backend.app
+
+Then open http://127.0.0.1:5001/. Port 5001 is used because macOS reserves
+port 5000 for AirPlay Receiver.
 """
 
 from pathlib import Path
@@ -55,4 +58,4 @@ def allow_cross_origin(response):
 
 
 if __name__ == "__main__":
-    app.run(port=5000, debug=True)
+    app.run(port=5001, debug=True)
