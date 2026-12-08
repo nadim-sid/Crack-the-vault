@@ -9,13 +9,6 @@
   <script type="module" src="script.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <nav class="nav-links" aria-label="Main navigation">
-      <a href="#modules">Modules</a>
-      <a href="#about">About</a>
-    </nav>
-  </header>
-
   <main>
     <section class="hero" aria-labelledby="hero-title">
       <span class="eyebrow">A hands-on password security lab</span>
@@ -124,8 +117,28 @@
 
       <div id="hashingPanel" class="module-panel" hidden>
         <div class="benchmark-intro">
-          <p>These measurements use <strong>five predefined sample passwords</strong>, not the password you entered above. We measure how long it takes to verify one guess against a stored hash.</p>
+          <p>Our backend measures verification costs using <strong>five predefined test passwords</strong>. It never receives the password you type above.</p>
           <button id="refreshButton" type="button" class="secondary-button">Run benchmark <span aria-hidden="true">↻</span></button>
+        </div>
+
+        <div id="estimateSection" class="estimate-section" aria-live="polite">
+          <div class="estimate-heading">
+            <div>
+              <span class="eyebrow">Connected experiment</span>
+              <h3>What would those guesses cost?</h3>
+            </div>
+          </div>
+          <p id="estimateStatus" class="estimate-status">Run an attack simulation first. We'll combine its actual guess count with the measured cost of verifying each guess.</p>
+          <button id="goToSimulator" class="text-action" type="button">Go to Attack Simulator <span aria-hidden="true">↗</span></button>
+          <div id="estimateResults" hidden>
+            <div class="estimate-context">
+              <div><span class="estimate-context-label">Last attack</span><strong id="estimateStrategy"></strong></div>
+              <div><span class="estimate-context-label">Guesses attempted</span><strong id="estimateAttempts"></strong></div>
+              <div><span class="estimate-context-label">Result</span><strong id="estimateAttackOutcome"></strong></div>
+            </div>
+            <div id="estimateRows" class="estimate-rows"></div>
+            <p class="estimate-disclaimer">Estimated sequential verification work on this computer, calculated as attempts × average verification time. This is <strong>not</strong> a measured cracking time or a prediction of when a password will be found. Different hardware and parallelism can change results.</p>
+          </div>
         </div>
         <p id="benchmarkSource" class="result-status" role="status" aria-live="polite">Loading benchmark results…</p>
         <div class="table-wrap">
@@ -134,7 +147,7 @@
             <tbody id="hashResults"></tbody>
           </table>
         </div>
-        <p class="benchmark-takeaway">A salt helps prevent reuse of precomputed hashes. Argon2id also makes each offline guess more expensive. Neither can make a weak password unpredictable.</p>
+        <p class="benchmark-takeaway">A salt helps prevent reuse of precomputed hashes. Argon2id also makes each offline guess more expensive. Neither makes a weak password unpredictable.</p>
         <details class="technical-details">
           <summary>How this benchmark works</summary>
           <p>5 synthetic passwords × 5 guesses (1 correct, 4 incorrect) × 3 rounds = <strong>75 verifications per algorithm</strong>. The program times verification, not initial hashing or actual password cracking.</p>
