@@ -178,27 +178,4 @@ function simulateAttack(password, strategy, maxGuesses) {
   };
 }
 
-// Works with Node (require) and as a plain <script> in the browser.
-if (typeof module !== "undefined" && module.exports) {
-  module.exports = {
-    simulateAttack,
-    COMMON_PASSWORDS,
-    variationsOf,
-  };
-} else if (typeof window !== "undefined") {
-  window.simulateAttack = simulateAttack;
-}
-
-// Demo: node modules/simulator.js
-if (typeof require !== "undefined" && require.main === module) {
-  for (const pw of ["password", "Summer2024!", "ab1", "zq9x!Lm#2026"]) {
-    console.log(`\nTarget: ${pw}`);
-    for (const s of ["dictionary", "pattern", "bruteforce"]) {
-      const r = simulateAttack(pw, s, 100000);
-      console.log(
-        `  ${s.padEnd(11)} found=${String(r.found).padEnd(5)} ` +
-          `attempts=${String(r.attempts).padStart(6)} capped=${r.capped}`
-      );
-    }
-  }
-}
+export { simulateAttack, COMMON_PASSWORDS, variationsOf };

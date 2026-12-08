@@ -1,133 +1,166 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crack the Vault</title>
-    <link rel="stylesheet" href="style.css">
-    <script type="module" src="script.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8faf8">
+  <title>Crack the Vault — Password Security Lab</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="script.js"></script>
 </head>
 <body>
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <span class="eyebrow">A hands-on password security lab</span>
+      <h1 id="hero-title">Crack the Vault</h1>
+      <p class="hero-description">Find out what makes passwords predictable, how they get guessed, and why secure storage matters.</p>
 
-    <header>
-        <h1>🔐 Crack the Vault</h1>
-        <p>Password Security Analyzer</p>
-    </header>
+      <form id="passwordForm" class="password-form" novalidate>
+        <label class="sr-only" for="password">Test password</label>
+        <span class="input-icon" aria-hidden="true">⌑</span>
+        <input id="password" type="password" placeholder="Enter a test password" autocomplete="off" spellcheck="false" />
+        <button id="showPassword" class="show-password" type="button" aria-label="Show password">Show</button>
+        <button id="checkButton" class="primary-button" type="submit">Analyze <span aria-hidden="true">↗</span></button>
+      </form>
+      <p id="passwordMessage" class="input-message" role="status" aria-live="polite"></p>
+    </section>
 
-    <main>
-        <section class="card">
-            <h2>Password Strength Checker</h2>
-            <p>Enter a test password to check its strength.</p>
+    <section class="modules-section" id="modules" aria-labelledby="modules-heading">
+      <div class="section-heading">
+        <span class="eyebrow">Explore the modules</span>
+        <h2 id="modules-heading">Three ways to understand password security.</h2>
+      </div>
+      <div class="module-grid">
+        <button type="button" class="module-card" data-module="analyzer" aria-expanded="false" aria-controls="workspace">
+          <span class="module-top"><span class="module-icon analyzer-icon" aria-hidden="true">▥</span><span class="module-index">01</span></span>
+          <span class="module-title">Password Analyzer</span>
+          <span class="module-description">Compare rule-based and pattern-aware scores, with explanations and suggestions.</span>
+          <span class="module-footer">Explore analyzer <span aria-hidden="true">↗</span></span>
+        </button>
+        <button type="button" class="module-card" data-module="simulator" aria-expanded="false" aria-controls="workspace">
+          <span class="module-top"><span class="module-icon simulator-icon" aria-hidden="true">⌘</span><span class="module-index">02</span></span>
+          <span class="module-title">Attack Simulator</span>
+          <span class="module-description">Try bounded dictionary, pattern, and brute-force guesses on your test password.</span>
+          <span class="module-footer">Explore simulator <span aria-hidden="true">↗</span></span>
+        </button>
+        <button type="button" class="module-card" data-module="hashing" aria-expanded="false" aria-controls="workspace">
+          <span class="module-top"><span class="module-icon hashing-icon" aria-hidden="true">≋</span><span class="module-index">03</span></span>
+          <span class="module-title">Hashing Lab</span>
+          <span class="module-description">Compare measured verification costs for SHA-256, salted SHA-256, and Argon2id.</span>
+          <span class="module-footer">Explore hashing <span aria-hidden="true">↗</span></span>
+        </button>
+      </div>
+    </section>
 
-            <label for="password">Password:</label>
+    <section id="workspace" class="workspace" aria-labelledby="workspace-title" hidden>
+      <div class="workspace-header">
+        <div>
+          <span id="workspace-eyebrow" class="eyebrow">Module</span>
+          <h2 id="workspace-title">Results</h2>
+          <p id="workspace-subtitle"></p>
+        </div>
+        <button id="closeWorkspace" type="button" class="close-button" aria-label="Close module">Close <span aria-hidden="true">×</span></button>
+      </div>
 
-            <div class="password-box">
-                <input type="password"
-                       id="password"
-                       placeholder="Enter a test password"
-                       autocomplete="off">
-
-                <button id="showPassword" type="button">
-                    Show
-                </button>
+      <div id="analyzerPanel" class="module-panel" hidden>
+        <p id="analyzerPrompt" class="module-hint">Enter a test password at the top, then choose Analyze.</p>
+        <div id="strengthResults" hidden>
+          <p id="resultSource" class="result-status"></p>
+          <div class="score-grid">
+            <div class="score-card">
+              <span class="score-label">Basic checker</span>
+              <strong id="basicScore" class="score-number"></strong>
+              <div class="progress-track" role="progressbar" aria-label="Basic score" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><span id="basicBar"></span></div>
+              <p class="score-explainer">Length and character variety.</p>
             </div>
-
-            <button id="checkButton" class="main-button">
-                Check Password
-            </button>
-
-            <div id="strengthResults" class="results" hidden>
-                <h3>Strength Results</h3>
-
-                <p id="resultSource" class="status-message"></p>
-
-                <p id="basicScore"></p>
-                <div class="progress">
-                    <div id="basicBar"></div>
-                </div>
-
-                <p id="smartScore"></p>
-                <div class="progress">
-                    <div id="smartBar"></div>
-                </div>
-
-                <h4>Warnings</h4>
-                <ul id="warnings"></ul>
-
-                <h4>Suggestions</h4>
-                <ul id="suggestions"></ul>
+            <div class="score-card smart-score-card">
+              <span class="score-label">Smart checker</span>
+              <strong id="smartScore" class="score-number"></strong>
+              <div class="progress-track" role="progressbar" aria-label="Smart score" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><span id="smartBar"></span></div>
+              <p class="score-explainer">Common words, repetitions, and predictable patterns.</p>
             </div>
-        </section>
+          </div>
+          <p id="analysisTakeaway" class="analysis-takeaway"></p>
+          <div class="insights-grid">
+            <div><h3>What we noticed</h3><ul id="warnings" class="insights-list"></ul></div>
+            <div><h3>What to improve</h3><ul id="suggestions" class="insights-list"></ul></div>
+          </div>
+        </div>
+      </div>
 
-        <section class="card">
-            <h2>Password Attack Simulator</h2>
-            <p>Choose an attack method to test a password.</p>
-
-            <label for="attackType">Attack Type:</label>
-
+      <div id="simulatorPanel" class="module-panel" hidden>
+        <p class="module-hint">Uses the same test password from the top of this page. A failed guess does not prove a password is secure.</p>
+        <div class="simulator-controls">
+          <label for="attackType">Attack method
             <select id="attackType">
-                <option value="dictionary">Dictionary Attack</option>
-                <option value="pattern">Pattern-Based Attack</option>
-                <option value="bruteforce">Brute-Force Attack</option>
+              <option value="dictionary">Dictionary</option>
+              <option value="pattern">Pattern-based</option>
+              <option value="bruteforce">Brute force</option>
             </select>
+          </label>
+          <label for="maxGuesses">Guess limit
+            <input id="maxGuesses" type="number" value="1000" min="1" max="10000" step="1">
+          </label>
+          <button type="button" id="attackButton" class="primary-button">Run simulation <span aria-hidden="true">↗</span></button>
+        </div>
+        <p id="attackMessage" class="input-message" role="status"></p>
+        <div id="attackResults" class="attack-result-card" hidden>
+          <div class="attack-result-top"><span id="attackBadge" class="result-badge"></span><span id="attackSource" class="small-label"></span></div>
+          <div class="attack-stats">
+            <div><span>Strategy</span><strong id="attackStrategy"></strong></div>
+            <div><span>Guesses made</span><strong id="attackAttempts"></strong></div>
+            <div><span>Guess limit reached?</span><strong id="attackCapped"></strong></div>
+          </div>
+          <p id="attackExplanation" class="explanation"></p>
+          <button id="viewHashingEstimate" class="secondary-button related-action" type="button">Compare verification work in Hashing Lab <span aria-hidden="true">↗</span></button>
+        </div>
+      </div>
 
-            <label for="maxGuesses">Maximum Guesses:</label>
+      <div id="hashingPanel" class="module-panel" hidden>
+        <div class="benchmark-intro">
+          <p>Our backend measures verification costs using <strong>five predefined test passwords</strong>. It never receives the password you type above.</p>
+          <button id="refreshButton" type="button" class="secondary-button">Run benchmark <span aria-hidden="true">↻</span></button>
+        </div>
 
-            <input type="number"
-                   id="maxGuesses"
-                   value="1000"
-                   min="1"
-                   max="10000">
-
-            <button id="attackButton" class="main-button">
-                Run Simulation
-            </button>
-
-            <div id="attackResults" class="results" hidden>
-                <h3>Simulation Results</h3>
-
-                <p id="attackSource" class="status-message"></p>
-                <p id="attackStrategy"></p>
-                <p id="attackFound"></p>
-                <p id="attackAttempts"></p>
-                <p id="attackCapped"></p>
-                <p id="attackExplanation"></p>
+        <div id="estimateSection" class="estimate-section" aria-live="polite">
+          <div class="estimate-heading">
+            <div>
+              <span class="eyebrow">Connected experiment</span>
+              <h3>What would those guesses cost?</h3>
             </div>
-        </section>
-
-        <section class="card">
-            <h2>Hashing Comparison</h2>
-            <p>Compare different password hashing algorithms.</p>
-
-            <button id="refreshButton" class="main-button">
-                Refresh Benchmarks
-            </button>
-
-            <p id="benchmarkSource" class="status-message"
-               role="status" aria-live="polite"></p>
-
-            <div class="table-container">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Algorithm</th>
-                            <th>Average Time (ms)</th>
-                            <th>Salt Used</th>
-                            <th>Notes</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="hashResults"></tbody>
-                </table>
+          </div>
+          <p id="estimateStatus" class="estimate-status">Run an attack simulation first. We'll combine its actual guess count with the measured cost of verifying each guess.</p>
+          <button id="goToSimulator" class="text-action" type="button">Go to Attack Simulator <span aria-hidden="true">↗</span></button>
+          <div id="estimateResults" hidden>
+            <div class="estimate-context">
+              <div><span class="estimate-context-label">Last attack</span><strong id="estimateStrategy"></strong></div>
+              <div><span class="estimate-context-label">Guesses attempted</span><strong id="estimateAttempts"></strong></div>
+              <div><span class="estimate-context-label">Result</span><strong id="estimateAttackOutcome"></strong></div>
             </div>
-        </section>
-    </main>
+            <div id="estimateRows" class="estimate-rows"></div>
+            <p class="estimate-disclaimer">Estimated sequential verification work on this computer, calculated as attempts × average verification time. This is <strong>not</strong> a measured cracking time or a prediction of when a password will be found. Different hardware and parallelism can change results.</p>
+          </div>
+        </div>
+        <p id="benchmarkSource" class="result-status" role="status" aria-live="polite">Loading benchmark results…</p>
+        <div class="table-wrap">
+          <table class="benchmark-table">
+            <thead><tr><th scope="col">Method</th><th scope="col">Average per guess</th><th scope="col">Why it matters</th></tr></thead>
+            <tbody id="hashResults"></tbody>
+          </table>
+        </div>
+        <p class="benchmark-takeaway">A salt helps prevent reuse of precomputed hashes. Argon2id also makes each offline guess more expensive. Neither makes a weak password unpredictable.</p>
+        <details class="technical-details">
+          <summary>How this benchmark works</summary>
+          <p>5 synthetic passwords × 5 guesses (1 correct, 4 incorrect) × 3 rounds = <strong>75 verifications per algorithm</strong>. The program times verification, not initial hashing or actual password cracking.</p>
+          <ul id="benchmarkNotes"></ul>
+        </details>
+      </div>
+    </section>
+  </main>
 
-    <footer>
-        <p>Crack the Vault | Password Security Project</p>
-        <p>Educational use only. Use test passwords.</p>
-    </footer>
-
+  <footer id="about">
+    <span>Crack the Vault · CSC 38000</span>
+    <span>Educational demonstration. Use test passwords, not real credentials.</span>
+  </footer>
 </body>
 </html>

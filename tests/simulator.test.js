@@ -1,7 +1,7 @@
 // Run with: node --test tests/simulator.test.js
-const test = require("node:test");
-const assert = require("node:assert/strict");
-const { simulateAttack } = require("../modules/simulator.js");
+import test from "node:test";
+import assert from "node:assert/strict";
+import { simulateAttack } from "../modules/simulator.js";
 
 const LIMIT = 100000;
 const KEYS = ["strategy", "found", "attempts", "capped", "explanation"];
