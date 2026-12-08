@@ -141,6 +141,7 @@ function clearOutdatedAttack() {
 }
 
 $("goToSimulator").addEventListener("click", () => openModule("simulator"));
+$("viewHashingEstimate").addEventListener("click", () => openModule("hashing"));
 
 function updateVerificationEstimate() {
   const output = $("estimateResults");
