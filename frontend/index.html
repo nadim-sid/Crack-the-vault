@@ -10,10 +10,6 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="/frontend/" aria-label="Crack the Vault home">
-      <span class="brand-symbol" aria-hidden="true">◈</span>
-      <span>Crack the Vault</span>
-    </a>
     <nav class="nav-links" aria-label="Main navigation">
       <a href="#modules">Modules</a>
       <a href="#about">About</a>
@@ -23,18 +19,17 @@
   <main>
     <section class="hero" aria-labelledby="hero-title">
       <span class="eyebrow">A hands-on password security lab</span>
-      <h1 id="hero-title">Crack the Vault<span class="title-dot">.</span></h1>
+      <h1 id="hero-title">Crack the Vault</h1>
       <p class="hero-description">Find out what makes passwords predictable, how they get guessed, and why secure storage matters.</p>
 
       <form id="passwordForm" class="password-form" novalidate>
         <label class="sr-only" for="password">Test password</label>
         <span class="input-icon" aria-hidden="true">⌑</span>
-        <input id="password" type="password" placeholder="Enter a test password" autocomplete="off" spellcheck="false" aria-describedby="privacyNote" />
+        <input id="password" type="password" placeholder="Enter a test password" autocomplete="off" spellcheck="false" />
         <button id="showPassword" class="show-password" type="button" aria-label="Show password">Show</button>
         <button id="checkButton" class="primary-button" type="submit">Analyze <span aria-hidden="true">↗</span></button>
       </form>
       <p id="passwordMessage" class="input-message" role="status" aria-live="polite"></p>
-      <p id="privacyNote" class="privacy-note">Use test passwords only. Your input stays in this browser.</p>
     </section>
 
     <section class="modules-section" id="modules" aria-labelledby="modules-heading">
