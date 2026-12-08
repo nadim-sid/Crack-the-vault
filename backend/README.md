@@ -8,7 +8,8 @@ schemes: plain SHA-256, salted SHA-256, and Argon2id.
 - `hashing.py` — the three schemes. Each has `hash(password)` and
   `verify(password, stored)`.
 - `benchmark.py` — sample passwords, benchmark settings, and `run_benchmarks()`.
-- `app.py` — Flask API exposing `GET /api/benchmarks`.
+- `app.py` — Flask app that serves the website (`frontend/`, `modules/`) and
+  exposes `GET /api/benchmarks`.
 
 ## Setup and running
 
@@ -19,10 +20,13 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-python -m backend.app             # serves http://127.0.0.1:5000/api/benchmarks
+python -m backend.app             # website at http://127.0.0.1:5001/, API at /api/benchmarks
 python -m backend.benchmark       # prints the results without starting a server
 pytest tests/backend               # runs the backend tests
 ```
+
+Port 5001 is used because macOS reserves port 5000 for AirPlay Receiver, which
+answers every request on that port with a 403.
 
 ## API
 
