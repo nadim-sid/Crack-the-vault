@@ -2,6 +2,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:analyzer": "node --test tests/analyzer.test.js"
+    "test:analyzer": "node --test tests/analyzer.test.js",
+    "test:simulator": "node --test tests/simulator.test.js",
+    "test:estimate": "node --test tests/verificationEstimate.test.js",
+    "test:all": "node --test tests/*.test.js"
   }
 }
