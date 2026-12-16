@@ -24,6 +24,29 @@ The application will have four main parts:
 - `requirements.txt` — Python dependencies
 - `CONTRACTS.md` — Expected inputs, outputs, and integration rules
 
+## Running the Project
+
+Requires Python 3 and Node.js 18 or newer. From the repository root:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+python -m backend.app
+```
+
+Then open http://127.0.0.1:5001/. Flask serves the website, the JavaScript modules, and the hashing API from one place, so all three modules use live results.
+
+Port 5001 is used because macOS reserves port 5000 for AirPlay Receiver.
+
+### Running the Tests
+
+```bash
+pytest              # hashing backend and Flask routes
+npm run test:all    # analyzer, simulator, and verification estimate
+```
+
 ## Team Development
 
 Each member will pick one of the four components and be responsible for implementing, testing, and documenting it.
